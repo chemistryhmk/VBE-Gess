@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр: Закон Гесса и термохимические расчёты</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .calc-btn {
+      transition: all 0.1s ease;
+      user-select: none;
+    }
+    .calc-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col antialiased">
+
+  <!-- ШАПКА -->
+  <header class="bg-white border-b border-slate-200 px-3 py-2 shrink-0 shadow-sm">
+    <div class="w-full max-w-[99%] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center space-x-2.5">
+        <div class="w-8 h-8 rounded-lg bg-sky-600 flex items-center justify-center text-white font-extrabold text-base shadow-sm">
+          ΔH
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-black tracking-tight text-slate-900 leading-tight">
+            Тренажёр: Закон Гесса и термохимические расчёты
+          </h1>
+          <p class="text-[11px] font-semibold text-slate-500 leading-none">
+            Химия 12 класс • Программа VBE Литвы (Išplėstinis kursas) • Heso dėsnis
+          </p>
+        </div>
+      </div>
+
+      <!-- Переключатель задач -->
+      <div class="flex items-center space-x-1.5">
+        <div class="bg-slate-100 p-0.5 rounded-lg flex space-x-1 border border-slate-200">
+          <button onclick="loadTask(0)" id="tabBtn0" class="task-tab-btn px-2.5 py-1 rounded text-xs font-extrabold bg-sky-700 text-white shadow-sm transition-all">
+            1. Метан (ΔH°f)
+          </button>
+          <button onclick="loadTask(1)" id="tabBtn1" class="task-tab-btn px-2.5 py-1 rounded text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all">
+            2. Алюминотермия (Q)
+          </button>
+          <button onclick="loadTask(2)" id="tabBtn2" class="task-tab-btn px-2.5 py-1 rounded text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all">
+            3. NH₃ (ΔH°f)
+          </button>
+          <button onclick="loadTask(3)" id="tabBtn3" class="task-tab-btn px-2.5 py-1 rounded text-xs font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-all">
+            4. Этан (сгорание)
+          </button>
+          <button onclick="loadTask(4)" id="tabBtn4" class="task-tab-btn px-2.5 py-1 rounded text-xs font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-all">
+            5. Этанол (сгорание)
+          </button>
+        </div>
+        <button onclick="resetCurrentTask()" title="Очистить и начать заново" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 transition-all shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ОСНОВНОЙ КОНТЕНТ: СЕТКА -->
+  <main class="w-full max-w-[99%] mx-auto p-2 sm:p-2.5 grid grid-cols-1 lg:grid-cols-12 gap-2.5 flex-1 items-start">
+    
+    <!-- ЛЕВАЯ КОЛОНКА (7 ИЗ 12): РАБОЧАЯ ЗОНА УЧЕНИКА -->
+    <div class="lg:col-span-7 flex flex-col space-y-2">
+      
+      <!-- Карточка условия -->
+      <div class="bg-white rounded-xl p-3 border-2 border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <span id="taskBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase bg-emerald-100 text-emerald-800">
+            Базовый уровень (ΔH°f)
+          </span>
+          <span id="taskCounter" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            Задача 1 из 5
+          </span>
+        </div>
+
+        <h2 id="taskTitle" class="text-sm sm:text-base font-black text-slate-900 mb-1">
+          Прямой расчёт: горение метана
+        </h2>
+
+        <p class="text-[11px] sm:text-xs text-slate-600 font-medium mb-2 leading-relaxed">
+          Впишите энтальпии участников реакции из справочника. Затем запишите математические выражения для сумм и вычислите результат.
+        </p>
+
+        <!-- Блок химического уравнения -->
+        <div class="bg-sky-50 border border-sky-200 rounded-lg p-2 text-center">
+          <div class="text-[10px] font-extrabold text-sky-800 uppercase tracking-wider mb-0.5">
+            Уравнение реакции:
+          </div>
+          <div id="equationDisplay" class="font-extrabold text-sm sm:text-base text-slate-900 tracking-wide font-mono-num">
+            CH₄(г) + 2O₂(г) → CO₂(г) + 2H₂O(ж)
+          </div>
+        </div>
+      </div>
+
+      <!-- ШАГ 1: Поиск значений в таблице -->
+      <div class="bg-white rounded-xl p-3 border-2 border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center space-x-1.5">
+            <span class="w-5 h-5 rounded-full bg-sky-700 text-white font-extrabold text-xs flex items-center justify-center">1</span>
+            <h3 id="step1HeaderTitle" class="font-black text-xs sm:text-sm text-slate-900 uppercase tracking-wide">
+              Поиск стандартных энтальпий образования (ΔH°f)
+            </h3>
+          </div>
+          <span class="text-xs text-slate-500 font-bold">кДж/моль</span>
+        </div>
+
+        <!-- Динамические поля для веществ -->
+        <div id="speciesInputsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <!-- Заполняется из JS -->
+        </div>
+      </div>
+
+      <!-- ШАГ 2: Составление выражений и расчёт -->
+      <div class="bg-white rounded-xl p-3 border-2 border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center space-x-1.5">
+            <span class="w-5 h-5 rounded-full bg-sky-700 text-white font-extrabold text-xs flex items-center justify-center">2</span>
+            <h3 class="font-black text-xs sm:text-sm text-slate-900 uppercase tracking-wide">
+              Ход решения: составление выражений и расчёт
+            </h3>
+          </div>
+          <span id="step2FormulaRule" class="text-xs text-slate-500 font-mono-num font-bold">ΔH°r = Σ(прод.) - Σ(реаг.)</span>
+        </div>
+
+        <!-- Контейнер для строк расчёта с кнопками ввода символов -->
+        <div id="stepsContainer" class="space-y-2">
+          <!-- Заполняется из JS -->
+        </div>
+
+        <!-- Кнопка проверки решения -->
+        <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
+          <button onclick="checkSolution()" class="px-5 py-2 bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs sm:text-sm rounded-lg shadow cursor-pointer transition-all active:scale-95 flex items-center space-x-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <span>Проверить решение</span>
+          </button>
+
+          <span class="text-[11px] font-semibold text-slate-400">
+            Поддерживаются запятые и точки
+          </span>
+        </div>
+
+        <!-- Окно обратной связи (результат проверки) -->
+        <div id="feedbackAlert" class="mt-2 hidden"></div>
+      </div>
+
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА (5 ИЗ 12): СПРАВОЧНИК И КАЛЬКУЛЯТОР -->
+    <div class="lg:col-span-5 flex flex-col space-y-2">
+      
+      <!-- СПРАВОЧНИК ЭНТАЛЬПИЙ -->
+      <div class="bg-white rounded-xl p-3 border-2 border-slate-200 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center space-x-1.5">
+            <svg class="w-3.5 h-3.5 text-sky-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            <span id="refTableHeading">Справочник энтальпий</span>
+          </span>
+          <span class="text-[11px] font-bold text-slate-400">кДж/моль</span>
+        </div>
+
+        <!-- Переключатель режима таблицы: Образование / Сгорание -->
+        <div class="grid grid-cols-2 gap-1 mb-1.5 p-0.5 bg-slate-100 rounded-lg border border-slate-200">
+          <button id="refTabFormationBtn" onclick="switchRefTab('formation')" class="py-0.5 px-1.5 rounded text-xs font-bold bg-white text-sky-800 shadow-xs transition-all">
+            ΔH°f (Образование)
+          </button>
+          <button id="refTabCombustionBtn" onclick="switchRefTab('combustion')" class="py-0.5 px-1.5 rounded text-xs font-bold text-slate-600 hover:text-slate-900 transition-all">
+            ΔH°deg (Сгорание)
+          </button>
+        </div>
+
+        <!-- Поле живого поиска -->
+        <div class="relative mb-1.5">
+          <input 
+            type="text" 
+            id="tableSearch" 
+            oninput="filterReferenceTable()" 
+            placeholder="Поиск по формуле или названию..." 
+            class="w-full pl-7 pr-2.5 py-1 text-xs font-semibold rounded-lg border-2 border-slate-300 focus:border-sky-600 focus:outline-none transition-all"
+          >
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        </div>
+
+        <!-- Список веществ с прокруткой -->
+        <div class="border border-slate-200 rounded-lg overflow-hidden">
+          <div class="bg-slate-100 px-2.5 py-1 text-[11px] font-black text-slate-700 flex justify-between uppercase">
+            <span>Вещество</span>
+            <span id="refColHeader">ΔH°f</span>
+          </div>
+          <div id="referenceList" class="max-h-36 overflow-y-auto divide-y divide-slate-100 custom-scroll">
+            <!-- Заполняется из JS -->
+          </div>
+        </div>
+
+        <div id="refTableNotice" class="mt-1.5 text-[10px] text-amber-900 font-bold bg-amber-50 p-1.5 rounded border border-amber-200 flex items-center space-x-1">
+          <svg class="w-3 h-3 shrink-0 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+          <span id="refNoticeText">Для простых веществ (O₂, N₂, H₂, Fe, Al, C_графит) ΔH°f = 0 кДж/моль.</span>
+        </div>
+      </div>
+
+      <!-- КНОПОЧНЫЙ КАЛЬКУЛЯТОР -->
+      <div class="bg-white rounded-xl p-3 border-2 border-slate-200 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center space-x-1">
+            <svg class="w-3.5 h-3.5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            <span>Калькулятор</span>
+          </span>
+          <button onclick="calcCopy()" title="Вставить результат в активное поле или скопировать" class="text-[11px] text-sky-700 hover:text-sky-900 font-bold flex items-center space-x-1 cursor-pointer">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+            <span>Вставить результат</span>
+          </button>
+        </div>
+
+        <!-- Дисплей калькулятора -->
+        <div class="bg-slate-900 text-white rounded-lg p-2 mb-2 shadow-inner">
+          <div id="calcHistDisplay" class="text-[10px] text-slate-400 font-mono-num h-3.5 truncate text-right"></div>
+          <input 
+            type="text" 
+            id="calcScreen" 
+            value="0" 
+            readonly 
+            class="w-full bg-transparent text-right font-mono-num font-bold text-lg sm:text-xl text-emerald-400 focus:outline-none"
+          >
+        </div>
+
+        <!-- Кнопки калькулятора -->
+        <div class="grid grid-cols-4 gap-1 text-xs sm:text-sm font-bold font-mono-num">
+          <button onclick="calcClear()" class="calc-btn py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded">C</button>
+          <button onclick="calcBackspace()" class="calc-btn py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded">⌫</button>
+          <button onclick="calcAppend('(')" class="calc-btn py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded">(</button>
+          <button onclick="calcAppend(')')" class="calc-btn py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded">)</button>
+
+          <button onclick="calcAppend('7')" class="calc-btn py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded">7</button>
+          <button onclick="calcAppend('8')" class="calc-btn py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded">8</button>
+          <button onclick="calcAppend('9')" class="calc-btn py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded">9</button>
+          <button onclick="calcAppend(' ÷ ')" class="calc-btn py-1.5 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded">÷</button>
+
+          <button onclick="calcAppend('4')" class="calc-btn py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded">4</button>
+          <button onclick="calcAppend('5')" class="calc-btn py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded">5</button>
+          <button onclick="calcAppend('6')" class="calc-btn py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded">6</button>
+          <button onclick="calcAppend(' × ')" class="calc-btn py-1.5 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded">×</button>
+
+          <button onclick="calcAppend('1')" class="calc-btn py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded">1</button>
+          <button onclick="calcAppend('2')" class="calc-btn py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded">2</button>
+          <button onclick="calcAppend('3')" class="calc-btn py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded">3</button>
+          <button onclick="calcAppend(' - ')" class="calc-btn py-1.5 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded">−</button>
+
+          <button onclick="calcAppend('0')" class="calc-btn py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded">0</button>
+          <button onclick="calcAppend('.')" class="calc-btn py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded">.</button>
+          <button onclick="calcToggleSign()" class="calc-btn py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs">±</button>
+          <button onclick="calcAppend(' + ')" class="calc-btn py-1.5 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded">+</button>
+
+          <button onclick="calcEvaluate()" class="calc-btn col-span-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-lg shadow cursor-pointer">
+            = Вычислить
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ПОДВАЛ -->
+  <footer class="py-1.5 px-3 bg-white border-t border-slate-200 text-center text-[11px] text-slate-500 font-semibold shrink-0">
+    Химия 12 класс (VBE Литва) • Раздел: Cheminė termodinamika ir entalpija • Heso dėsnis
+  </footer>
+
+  <script>
+    // Справочник стандартных энтальпий образования (ΔH°f при 298 К)
+    const referenceFormation = [
+      { formula: "CH₄(г)", name: "Метан", value: -74.8 },
+      { formula: "C₂H₆(г)", name: "Этан", value: -84.7 },
+      { formula: "C₃H₈(г)", name: "Пропан", value: -103.8 },
+      { formula: "C₂H₅OH(ж)", name: "Этанол", value: -277.7 },
+      { formula: "CO(г)", name: "Монооксид углерода", value: -110.5 },
+      { formula: "CO₂(г)", name: "Диоксид углерода", value: -393.5 },
+      { formula: "H₂O(ж)", name: "Вода (жидкая)", value: -285.8 },
+      { formula: "H₂O(г)", name: "Водяной пар", value: -241.8 },
+      { formula: "NH₃(г)", name: "Аммиак", value: -46.1 },
+      { formula: "NO(г)", name: "Монооксид азота", value: 90.3 },
+      { formula: "NO₂(г)", name: "Диоксид азота", value: 33.2 },
+      { formula: "SO₂(г)", name: "Диоксид серы", value: -296.8 },
+      { formula: "SO₃(г)", name: "Триоксид серы", value: -395.7 },
+      { formula: "CaCO₃(тв)", name: "Карбонат кальция", value: -1206.9 },
+      { formula: "CaO(тв)", name: "Оксид кальция", value: -635.1 },
+      { formula: "Fe₂O₃(тв)", name: "Оксид железа(III)", value: -824.2 },
+      { formula: "Al₂O₃(тв)", name: "Оксид алюминия", value: -1675.7 },
+      { formula: "O₂(г)", name: "Кислород", value: 0.0 },
+      { formula: "H₂(г)", name: "Водород", value: 0.0 },
+      { formula: "N₂(г)", name: "Азот", value: 0.0 },
+      { formula: "Fe(тв)", name: "Железо", value: 0.0 },
+      { formula: "Al(тв)", name: "Алюминий", value: 0.0 },
+      { formula: "C(графит)", name: "Графит", value: 0.0 }
+    ];
+
+    // Справочник стандартных энтальпий сгорания (ΔH°deg / combustion)
+    const referenceCombustion = [
+      { formula: "C(графит)", name: "Углерод (до CO₂)", value: -393.5 },
+      { formula: "CO(г)", name: "Монооксид углерода (до CO₂)", value: -283.0 },
+      { formula: "H₂(г)", name: "Водород (до H₂O ж.)", value: -285.8 },
+      { formula: "CH₄(г)", name: "Метан", value: -890.3 },
+      { formula: "C₂H₆(г)", name: "Этан", value: -1560.7 },
+      { formula: "C₃H₈(г)", name: "Пропан", value: -2220.0 },
+      { formula: "C₂H₄(г)", name: "Этилен (этен)", value: -1411.2 },
+      { formula: "C₂H₂(г)", name: "Ацетилен (этин)", value: -1300.0 },
+      { formula: "C₂H₅OH(ж)", name: "Этанол", value: -1366.8 },
+      { formula: "CH₃OH(ж)", name: "Метанол", value: -726.0 },
+      { formula: "C₆H₁₂O₆(тв)", name: "Глюкоза", value: -2803.0 },
+      { formula: "S(ромбич.)", name: "Сера (до SO₂)", value: -296.8 },
+      { formula: "CO₂(г)", name: "Диоксид углерода (негорюч)", value: 0.0 },
+      { formula: "H₂O(ж)", name: "Вода (негорюча)", value: 0.0 },
+      { formula: "O₂(г)", name: "Кислород (окислитель)", value: 0.0 }
+    ];
+
+    let currentRefMode = "formation"; // 'formation' или 'combustion'
+
+    // База задач программы VBE Литвы (1-3 через ΔH°f, 4-5 через ΔH°deg)
+    const tasks = [
+      {
+        id: 0,
+        type: "formation",
+        tabName: "1. Метан (ΔH°f)",
+        title: "Прямой расчёт: горение метана",
+        badge: "Базовый уровень (ΔH°f)",
+        equationHtml: 'CH₄(г) + 2O₂(г) → CO₂(г) + 2H₂O(ж)',
+        species: [
+          { formula: "CH₄(г)", coeff: 1, stdVal: -74.8, isProduct: false },
+          { formula: "O₂(г)", coeff: 2, stdVal: 0.0, isProduct: false },
+          { formula: "CO₂(г)", coeff: 1, stdVal: -393.5, isProduct: true },
+          { formula: "H₂O(ж)", coeff: 2, stdVal: -285.8, isProduct: true }
+        ],
+        steps: [
+          {
+            id: "prod",
+            label: "Сумма продуктов Σ [n · ΔH°f(прод.)]",
+            unit: "кДж",
+            calcExpected: -965.1,
+            hint: "Продукты: 1 моль CO₂ и 2 моль H₂O(ж). Не забудьте удвоить значение воды!"
+          },
+          {
+            id: "react",
+            label: "Сумма исходных веществ Σ [m · ΔH°f(реаг.)]",
+            unit: "кДж",
+            calcExpected: -74.8,
+            hint: "Реагенты: 1 моль CH₄ и 2 моль O₂. Кислород — простое вещество (значение 0)."
+          },
+          {
+            id: "deltaH",
+            label: "Итоговая энтальпия реакции ΔH°r = Продукты − Реагенты",
+            unit: "кДж/моль",
+            calcExpected: -890.3,
+            hint: "Вычтите из суммы продуктов сумму реагентов: (-965.1) − (-74.8). Минус на минус дает плюс!"
+          }
+        ]
+      },
+      {
+        id: 1,
+        type: "formation",
+        tabName: "2. Алюминотермия (Q)",
+        title: "Энтальпия и тепловой эффект навески (Fe₂O₃ + 2Al)",
+        badge: "Средний уровень (ΔH°f)",
+        equationHtml: 'Fe₂O₃(тв) + 2Al(тв) → Al₂O₃(тв) + 2Fe(тв)',
+        species: [
+          { formula: "Fe₂O₃(тв)", coeff: 1, stdVal: -824.2, isProduct: false },
+          { formula: "Al(тв)", coeff: 2, stdVal: 0.0, isProduct: false },
+          { formula: "Al₂O₃(тв)", coeff: 1, stdVal: -1675.7, isProduct: true },
+          { formula: "Fe(тв)", coeff: 2, stdVal: 0.0, isProduct: true }
+        ],
+        steps: [
+          {
+            id: "prod",
+            label: "Сумма продуктов Σ [n · ΔH°f(прод.)]",
+            unit: "кДж",
+            calcExpected: -1675.7,
+            hint: "Для Al₂O₃ берем -1675.7, а для чистого Fe энтальпия образования равна 0."
+          },
+          {
+            id: "react",
+            label: "Сумма исходных веществ Σ [m · ΔH°f(реаг.)]",
+            unit: "кДж",
+            calcExpected: -824.2,
+            hint: "Для Fe₂O₃ берем -824.2, а для чистого Al энтальпия равна 0."
+          },
+          {
+            id: "deltaH",
+            label: "Энтальпия реакции ΔH°r (на 1 моль Fe₂O₃)",
+            unit: "кДж/моль",
+            calcExpected: -851.5,
+            hint: "Разность: (-1675.7) − (-824.2) = -851.5 кДж/моль."
+          },
+          {
+            id: "heatQ",
+            label: "Теплота Q, выделяющаяся при реакции 32 г Fe₂O₃ (n = 0.2 моль)",
+            unit: "кДж",
+            calcExpected: 170.3,
+            hint: "Количество вещества n = 32 г / 160 г/моль = 0.2 моль. Q = 0.2 · 851.5 кДж."
+          }
+        ]
+      },
+      {
+        id: 2,
+        type: "formation",
+        tabName: "3. NH₃ (ΔH°f)",
+        title: "Обратная задача: нахождение ΔH°f(NO) через ΔH°r",
+        badge: "Повышенный уровень (ΔH°f)",
+        equationHtml: '4NH₃(г) + 5O₂(г) → 4NO(г) + 6H₂O(ж) &emsp; [ΔH°r = -1168.4 кДж]',
+        species: [
+          { formula: "NH₃(г)", coeff: 4, stdVal: -46.1, isProduct: false },
+          { formula: "O₂(г)", coeff: 5, stdVal: 0.0, isProduct: false },
+          { formula: "NO(г)", coeff: 4, stdVal: 90.3, isProduct: true },
+          { formula: "H₂O(ж)", coeff: 6, stdVal: -285.8, isProduct: true }
+        ],
+        steps: [
+          {
+            id: "react",
+            label: "Сумма исходных веществ Σ [m · ΔH°f(реаг.)]",
+            unit: "кДж",
+            calcExpected: -184.4,
+            hint: "4 моль NH₃ · (-46.1) = -184.4 кДж (кислород O₂ = 0)."
+          },
+          {
+            id: "prodSum",
+            label: "Полная сумма продуктов (ΔH°r + Σреагентов)",
+            unit: "кДж",
+            calcExpected: -1352.8,
+            hint: "Из формулы следствия: Σ(прод) = ΔH°r + Σ(реаг) = -1168.4 + (-184.4) = -1352.8 кДж."
+          },
+          {
+            id: "deltaH",
+            label: "Искомая ΔH°f(NO) на 1 моль",
+            unit: "кДж/моль",
+            calcExpected: 90.5,
+            hint: "Сумма продуктов: 4·ΔH°f(NO) + 6·(-285.8) = -1352.8. Отсюда 4·ΔH°f(NO) = 362 кДж. Разделите на 4."
+          }
+        ]
+      },
+      {
+        id: 3,
+        type: "combustion",
+        tabName: "4. Этан (сгорание)",
+        title: "Энтальпия образования этана по теплотам сгорания",
+        badge: "Расчёт по теплотам сгорания (ΔH°deg)",
+        equationHtml: '2C(графит) + 3H₂(г) → C₂H₆(г)',
+        species: [
+          { formula: "C(графит)", coeff: 2, stdVal: -393.5, isProduct: false },
+          { formula: "H₂(г)", coeff: 3, stdVal: -285.8, isProduct: false },
+          { formula: "C₂H₆(г)", coeff: 1, stdVal: -1560.7, isProduct: true }
+        ],
+        steps: [
+          {
+            id: "react",
+            label: "Сумма сгорания реагентов Σ [m · ΔH°deg(реаг.)]",
+            unit: "кДж",
+            calcExpected: -1644.4,
+            hint: "Реагенты: 2 моль C (-393.5) и 3 моль H₂ (-285.8). Сумма = 2*(-393.5) + 3*(-285.8) = -1644.4 кДж."
+          },
+          {
+            id: "prod",
+            label: "Сумма сгорания продуктов Σ [n · ΔH°deg(прод.)]",
+            unit: "кДж",
+            calcExpected: -1560.7,
+            hint: "Продукт: 1 моль этана C₂H₆ с теплотой сгорания -1560.7 кДж."
+          },
+          {
+            id: "deltaH",
+            label: "Итоговая энтальпия образования ΔH°f = Реагенты − Продукты",
+            unit: "кДж/моль",
+            calcExpected: -83.7,
+            hint: "Внимание! По теплотам сгорания формула обратная: Реагенты − Продукты = (-1644.4) − (-1560.7) = -83.7 кДж/моль."
+          }
+        ]
+      },
+      {
+        id: 4,
+        type: "combustion",
+        tabName: "5. Этанол (сгорание)",
+        title: "Гидратация этилена: расчёт через теплоты сгорания",
+        badge: "Расчёт по теплотам сгорания (ΔH°deg)",
+        equationHtml: 'C₂H₄(г) + H₂O(ж) → C₂H₅OH(ж)',
+        species: [
+          { formula: "C₂H₄(г)", coeff: 1, stdVal: -1411.2, isProduct: false },
+          { formula: "H₂O(ж)", coeff: 1, stdVal: 0.0, isProduct: false },
+          { formula: "C₂H₅OH(ж)", coeff: 1, stdVal: -1366.8, isProduct: true }
+        ],
+        steps: [
+          {
+            id: "react",
+            label: "Сумма сгорания исходных веществ Σ [m · ΔH°deg(реаг.)]",
+            unit: "кДж",
+            calcExpected: -1411.2,
+            hint: "C₂H₄ имеет теплоту сгорания -1411.2 кДж. Вода H₂O(ж) не горит, её энтальпия сгорания равна 0!"
+          },
+          {
+            id: "prod",
+            label: "Сумма сгорания продуктов Σ [n · ΔH°deg(прод.)]",
+            unit: "кДж",
+            calcExpected: -1366.8,
+            hint: "Продукт: 1 моль жидкого этанола C₂H₅OH (-1366.8 кДж)."
+          },
+          {
+            id: "deltaH",
+            label: "Энтальпия реакции ΔH°r = Реагенты − Продукты",
+            unit: "кДж/моль",
+            calcExpected: -44.4,
+            hint: "Формула сгорания: (-1411.2) − (-1366.8) = -1411.2 + 1366.8 = -44.4 кДж/моль."
+          }
+        ]
+      }
+    ];
+
+    let currentTask = 0;
+    let lastActiveInput = null;
+
+    // Переключение между справочником образования и сгорания
+    function switchRefTab(mode) {
+      currentRefMode = mode;
+      const formBtn = document.getElementById("refTabFormationBtn");
+      const combBtn = document.getElementById("refTabCombustionBtn");
+      const headerTitle = document.getElementById("refTableHeading");
+      const colHeader = document.getElementById("refColHeader");
+      const noticeText = document.getElementById("refNoticeText");
+
+      if (mode === "formation") {
+        formBtn.className = "py-1 px-2 rounded-md text-xs font-bold bg-white text-sky-800 shadow-xs transition-all";
+        combBtn.className = "py-1 px-2 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition-all";
+        headerTitle.textContent = "Справочник энтальпий образования ΔH°f";
+        colHeader.textContent = "ΔH°f";
+        noticeText.textContent = "Важно: Для простых веществ (O₂, N₂, H₂, Fe, Al, C_графит) ΔH°f = 0 кДж/моль.";
+      } else {
+        combBtn.className = "py-1 px-2 rounded-md text-xs font-bold bg-white text-amber-900 shadow-xs transition-all";
+        formBtn.className = "py-1 px-2 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition-all";
+        headerTitle.textContent = "Справочник энтальпий сгорания ΔH°deg";
+        colHeader.textContent = "ΔH°deg";
+        noticeText.textContent = "Важно: Продукты полного сгорания (CO₂, H₂O_ж) и кислород O₂ имеют ΔH°deg = 0 кДж/моль (не горят).";
+      }
+
+      filterReferenceTable();
+    }
+
+    // Отрисовка справочной таблицы справа
+    function renderReferenceTable(items) {
+      const container = document.getElementById("referenceList");
+      if (!container) return;
+
+      if (!items || items.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-xs text-slate-500 font-semibold">Вещество не найдено. Проверьте формулу.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(item => `
+        <div class="px-3 py-2 flex items-center justify-between hover:bg-slate-50 border-b border-slate-100 last:border-b-0 transition-colors">
+          <div>
+            <div class="font-extrabold text-sm text-slate-800">${item.formula}</div>
+            <div class="text-xs text-slate-600 font-medium">${item.name}</div>
+          </div>
+          <div class="font-mono-num font-bold text-sm ${item.value < 0 ? 'text-sky-700' : item.value > 0 ? 'text-amber-700' : 'text-slate-500'}">
+            ${item.value > 0 ? '+' : ''}${item.value.toFixed(1).replace('.', ',')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Фильтрация справочника
+    function filterReferenceTable() {
+      const input = document.getElementById("tableSearch");
+      const listData = currentRefMode === "formation" ? referenceFormation : referenceCombustion;
+      if (!input) {
+        renderReferenceTable(listData);
+        return;
+      }
+      const term = input.value.trim().toLowerCase()
+        .replace(/₀/g, '0').replace(/₁/g, '1').replace(/₂/g, '2')
+        .replace(/₃/g, '3').replace(/₄/g, '4').replace(/₅/g, '5')
+        .replace(/₆/g, '6').replace(/₇/g, '7').replace(/₈/g, '8').replace(/₉/g, '9');
+
+      const filtered = listData.filter(item => {
+        const normFormula = item.formula.toLowerCase()
+          .replace(/₀/g, '0').replace(/₁/g, '1').replace(/₂/g, '2')
+          .replace(/₃/g, '3').replace(/₄/g, '4').replace(/₅/g, '5')
+          .replace(/₆/g, '6').replace(/₇/g, '7').replace(/₈/g, '8').replace(/₉/g, '9');
+        return normFormula.includes(term) || item.name.toLowerCase().includes(term);
+      });
+
+      renderReferenceTable(filtered);
+    }
+
+    // Загрузка конкретной задачи
+    function loadTask(index) {
+      currentTask = index;
+      const task = tasks[index];
+
+      // Автоматическое переключение вкладки таблицы на соответствующий тип
+      if (task.type === "combustion" && currentRefMode !== "combustion") {
+        switchRefTab("combustion");
+      } else if (task.type === "formation" && currentRefMode !== "formation") {
+        switchRefTab("formation");
+      }
+
+      // Переключение стиля вкладок
+      document.querySelectorAll(".task-tab-btn").forEach((btn, i) => {
+        if (i === index) {
+          btn.className = "task-tab-btn px-2.5 py-1 rounded text-xs font-extrabold bg-sky-700 text-white shadow-sm transition-all";
+        } else {
+          btn.className = "task-tab-btn px-2.5 py-1 rounded text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all";
+        }
+      });
+
+      // Заголовки и уравнение
+      document.getElementById("taskBadge").textContent = task.badge;
+      document.getElementById("taskBadge").className = `px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase ${
+        task.type === "combustion" ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-emerald-100 text-emerald-800'
+      }`;
+      document.getElementById("taskCounter").textContent = `Задача ${index + 1} из ${tasks.length}`;
+      document.getElementById("taskTitle").textContent = task.title;
+      document.getElementById("equationDisplay").innerHTML = task.equationHtml;
+
+      // Обновляем подсказку формулы во 2 шаге
+      const step2Rule = document.getElementById("step2FormulaRule");
+      if (step2Rule) {
+        step2Rule.textContent = task.type === "combustion" ? "ΔH°r = Σ(реаг.) - Σ(прод.)" : "ΔH°r = Σ(прод.) - Σ(реаг.)";
+      }
+
+      const step1Title = document.getElementById("step1HeaderTitle");
+      if (step1Title) {
+        step1Title.textContent = task.type === "combustion" ? "Поиск стандартных энтальпий сгорания (ΔH°deg)" : "Поиск стандартных энтальпий образования (ΔH°f)";
+      }
+
+      // Скрываем сообщения обратной связи
+      const alertBox = document.getElementById("feedbackAlert");
+      alertBox.classList.add("hidden");
+      alertBox.innerHTML = "";
+
+      // Генерация карточек веществ для Шага 1
+      const speciesContainer = document.getElementById("speciesInputsContainer");
+      const paramSymbol = task.type === "combustion" ? "ΔH°deg" : "ΔH°f";
+      speciesContainer.innerHTML = task.species.map((sp, idx) => `
+        <div class="p-2 bg-white border border-slate-200 rounded-lg flex items-center justify-between" id="speciesCard_${idx}">
+          <div>
+            <div class="font-extrabold text-xs sm:text-sm text-slate-900">${sp.formula}</div>
+            <div class="text-[10px] text-slate-500 font-semibold leading-tight">k = ${sp.coeff} • ${sp.isProduct ? 'продукт' : 'реагент'}</div>
+          </div>
+          <div class="flex items-center space-x-1">
+            <span class="text-xs text-slate-600 font-bold">${paramSymbol} =</span>
+            <input 
+              type="text" 
+              id="speciesInput_${idx}" 
+              placeholder="?" 
+              class="w-18 px-1.5 py-1 text-center text-xs sm:text-sm font-bold font-mono-num rounded border border-slate-300 focus:border-sky-600 focus:outline-none transition-all"
+            >
+          </div>
+        </div>
+      `).join('');
+
+      // Генерация полей расчёта для Шага 2
+      const stepsContainer = document.getElementById("stepsContainer");
+      stepsContainer.innerHTML = task.steps.map((st, sIdx) => `
+        <div class="p-2 bg-white border border-slate-200 rounded-lg" id="stepCard_${sIdx}">
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-extrabold text-slate-800">${st.label}</label>
+            <span class="text-[11px] font-bold text-slate-500">${st.unit}</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-1.5 items-center">
+            <!-- Поле ввода выражения -->
+            <div class="md:col-span-8 flex items-center space-x-1">
+              <span class="text-[11px] font-bold text-slate-500 whitespace-nowrap">Выражение:</span>
+              <input 
+                type="text" 
+                id="stepExpr_${sIdx}" 
+                placeholder="Запишите ход расчёта..." 
+                class="w-full px-2 py-1 text-xs font-mono-num font-semibold rounded border border-slate-300 focus:border-sky-600 focus:outline-none transition-all"
+              >
+              <!-- Кнопки быстрой вставки знаков -->
+              <div class="flex items-center space-x-0.5 shrink-0">
+                <button type="button" onclick="insertSymbol('stepExpr_${sIdx}', ' · ')" title="Знак умножения" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-xs font-bold text-slate-700">·</button>
+                <button type="button" onclick="insertSymbol('stepExpr_${sIdx}', '(')" title="Скобка (" class="px-1 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-xs font-bold text-slate-700">(</button>
+                <button type="button" onclick="insertSymbol('stepExpr_${sIdx}', ')')" title="Скобка )" class="px-1 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-xs font-bold text-slate-700">)</button>
+                <button type="button" onclick="insertSymbol('stepExpr_${sIdx}', ' + ')" title="Плюс" class="px-1 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-xs font-bold text-slate-700">+</button>
+                <button type="button" onclick="insertSymbol('stepExpr_${sIdx}', ' − ')" title="Минус" class="px-1 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-xs font-bold text-slate-700">−</button>
+              </div>
+            </div>
+
+            <!-- Поле ввода вычисленного числа -->
+            <div class="md:col-span-4 flex items-center justify-end space-x-1">
+              <span class="text-xs font-bold text-slate-600">=</span>
+              <input 
+                type="text" 
+                id="stepVal_${sIdx}" 
+                placeholder="Число" 
+                class="w-20 px-1.5 py-1 text-center text-xs sm:text-sm font-bold font-mono-num rounded border border-slate-300 focus:border-sky-600 focus:outline-none transition-all"
+              >
+              <span class="text-[11px] font-bold text-slate-600">${st.unit}</span>
+            </div>
+          </div>
+
+          <div id="stepError_${sIdx}" class="text-[11px] text-rose-600 font-semibold mt-1 hidden"></div>
+        </div>
+      `).join('');
+    }
+
+    // Вставка математического символа в позицию курсора инпута
+    function insertSymbol(inputId, sym) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.focus();
+      const start = el.selectionStart || el.value.length;
+      const end = el.selectionEnd || el.value.length;
+      const val = el.value;
+      el.value = val.substring(0, start) + sym + val.substring(end);
+      const newPos = start + sym.length;
+      el.setSelectionRange(newPos, newPos);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    // Проверка решения
+    function checkSolution() {
+      const task = tasks[currentTask];
+      let allCorrect = true;
+      const alertBox = document.getElementById("feedbackAlert");
+      alertBox.classList.add("hidden");
+
+      // 1. Проверяем значения энтальпий Шага 1
+      task.species.forEach((sp, idx) => {
+        const inp = document.getElementById(`speciesInput_${idx}`);
+        const card = document.getElementById(`speciesCard_${idx}`);
+        const userNum = evaluateMath(inp.value);
+
+        if (isNaN(userNum) || Math.abs(userNum - sp.stdVal) > 0.5) {
+          allCorrect = false;
+          card.classList.remove("border-slate-200", "border-emerald-500", "bg-emerald-50");
+          card.classList.add("border-rose-400", "bg-rose-50");
+          inp.classList.add("border-rose-500", "text-rose-700");
+        } else {
+          card.classList.remove("border-slate-200", "border-rose-400", "bg-rose-50");
+          card.classList.add("border-emerald-500", "bg-emerald-50");
+          inp.classList.remove("border-rose-500", "text-rose-700");
+          inp.classList.add("border-emerald-500", "text-emerald-800");
+        }
+      });
+
+      // 2. Проверяем шаги расчёта
+      task.steps.forEach((st, sIdx) => {
+        const exprInp = document.getElementById(`stepExpr_${sIdx}`);
+        const valInp = document.getElementById(`stepVal_${sIdx}`);
+        const card = document.getElementById(`stepCard_${sIdx}`);
+        const errDiv = document.getElementById(`stepError_${sIdx}`);
+
+        const exprVal = evaluateMath(exprInp.value);
+        const numVal = evaluateMath(valInp.value);
+
+        let stepOk = true;
+        let errMsg = "";
+
+        if (isNaN(numVal) || Math.abs(numVal - st.calcExpected) > 1.0) {
+          stepOk = false;
+          errMsg = st.hint || "Проверьте коэффициенты и знаки слагаемых.";
+        }
+
+        if (exprInp.value.trim().length === 0) {
+          stepOk = false;
+          errMsg = "Пожалуйста, запишите математическое выражение хода расчёта.";
+        } else if (!isNaN(exprVal) && Math.abs(exprVal - st.calcExpected) > 1.0) {
+          stepOk = false;
+          errMsg = "Выражение составлено неверно. " + (st.hint || "");
+        } else if (!isNaN(exprVal) && !isNaN(numVal) && Math.abs(exprVal - numVal) > 0.5) {
+          stepOk = false;
+          errMsg = "Выражение правильное, но результат вычисления в поле справа содержит ошибку.";
+        }
+
+        if (stepOk) {
+          card.classList.remove("border-slate-200", "border-rose-400", "bg-rose-50");
+          card.classList.add("border-emerald-500", "bg-emerald-50");
+          exprInp.classList.remove("border-rose-400");
+          exprInp.classList.add("border-emerald-500");
+          valInp.classList.remove("border-rose-400");
+          valInp.classList.add("border-emerald-500");
+          errDiv.classList.add("hidden");
+        } else {
+          allCorrect = false;
+          card.classList.remove("border-slate-200", "border-emerald-500", "bg-emerald-50");
+          card.classList.add("border-rose-400", "bg-rose-50");
+          exprInp.classList.add("border-rose-400");
+          valInp.classList.add("border-rose-400");
+          errDiv.textContent = errMsg;
+          errDiv.classList.remove("hidden");
+        }
+      });
+
+      // Итоговое уведомление
+      alertBox.classList.remove("hidden");
+      if (allCorrect) {
+        alertBox.className = "p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-100 text-emerald-900 font-bold text-sm flex items-center space-x-2";
+        alertBox.innerHTML = `
+          <svg class="w-5 h-5 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <div>Отлично! Все энтальпии найдены верно, выражение и вычисления выполнены без ошибок.</div>
+        `;
+      } else {
+        alertBox.className = "p-3.5 rounded-xl border-2 border-rose-300 bg-rose-100 text-rose-900 font-bold text-sm flex items-center space-x-2";
+        alertBox.innerHTML = `
+          <svg class="w-5 h-5 text-rose-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+          <div>Есть неточности. Поля с ошибками подсвечены красным цветом. Сверьтесь со справочником и подсказками.</div>
+        `;
+      }
+    }
+
+    // Сброс задачи
+    function resetCurrentTask() {
+      loadTask(currentTask);
+    }
+
+    // Отслеживаем последнее активное поле ввода для вставки из калькулятора
+    document.addEventListener('focusin', (e) => {
+      if (e.target.tagName === 'INPUT' && e.target.id !== 'calcScreen' && e.target.id !== 'tableSearch') {
+        lastActiveInput = e.target;
+      }
+    });
+
+    // Надежный парсер выражений с автозакрытием скобок и обрезкой висящих операторов
+    function evaluateMath(expr) {
+      if (!expr) return NaN;
+      let clean = expr.toString().trim();
+      if (!clean) return NaN;
+
+      // Нормализуем десятичные запятые
+      clean = clean.replace(/,/g, '.');
+
+      // Нормализуем операторы умножения
+      clean = clean.replace(/[·•×xX]/g, '*');
+
+      // Нормализуем деление и минусы
+      clean = clean.replace(/[÷:]/g, '/');
+      clean = clean.replace(/[−–—]/g, '-');
+
+      // Убираем висящие операторы на конце выражения
+      clean = clean.replace(/[\s+\-*/]+$/, '');
+
+      // Если после обрезки ничего не осталось
+      if (!clean) return NaN;
+
+      // Автоматическое закрытие незакрытых скобок (например, 2*(-285.8 )
+      let openParen = (clean.match(/\(/g) || []).length;
+      let closeParen = (clean.match(/\)/g) || []).length;
+      while (openParen > closeParen) {
+        clean += ')';
+        closeParen++;
+      }
+
+      // Неявное умножение: 2( -> 2*( или )3 -> )*3
+      clean = clean.replace(/(\d)\(/g, '$1*(');
+      clean = clean.replace(/\)(\d)/g, ')*$1');
+      clean = clean.replace(/\)\(/g, ')*(');
+
+      // Проверяем валидность разрешенных символов
+      if (!/^[0-9+\-*/().\s]+$/.test(clean)) return NaN;
+
+      // Проверка на деление на ноль
+      if (/\/0(?!\.)/.test(clean.replace(/\s+/g, ''))) return NaN;
+
+      try {
+        const val = Function(`'use strict'; return (${clean})`)();
+        return typeof val === 'number' && isFinite(val) ? val : NaN;
+      } catch (e) {
+        return NaN;
+      }
+    }
+
+    // ЛОГИКА НАДЕЖНОГО СТАНДАРТНОГО КАЛЬКУЛЯТОРА
+    let calcExpression = "0";
+    let calcLastHistory = "";
+    let calcJustEvaluated = false;
+
+    function updateCalcDisplay() {
+      const screen = document.getElementById("calcScreen");
+      const hist = document.getElementById("calcHistDisplay");
+      if (screen) screen.value = calcExpression;
+      if (hist) hist.textContent = calcLastHistory;
+    }
+
+    function isOperatorChar(ch) {
+      return ['+', '-', '×', '÷', '*', '/'].includes(ch);
+    }
+
+    function calcAppend(val) {
+      const isOp = val.includes('+') || val.includes('-') || val.includes('×') || val.includes('÷') || val.includes('*') || val.includes('/');
+      
+      // Если только что нажали '=':
+      if (calcJustEvaluated) {
+        calcJustEvaluated = false;
+        if (isOp) {
+          // Продолжаем вычисление от предыдущего результата: "571 + "
+          calcExpression = calcExpression + val;
+          updateCalcDisplay();
+          return;
+        } else if (val === '(' || val === ')') {
+          calcExpression = val;
+          updateCalcDisplay();
+          return;
+        } else {
+          // Если начали вводить новую цифру - сбрасываем старый результат
+          calcExpression = (val === '.') ? '0.' : val;
+          calcLastHistory = "";
+          updateCalcDisplay();
+          return;
+        }
+      }
+
+      // Если на дисплее 0 или сообщение об ошибке
+      if (calcExpression === "0" || calcExpression === "Ошибка") {
+        if (isOp) {
+          calcExpression = "0" + val;
+        } else if (val === '.') {
+          calcExpression = "0.";
+        } else {
+          calcExpression = val;
+        }
+        updateCalcDisplay();
+        return;
+      }
+
+      // Защита от дублирования операторов подряд (заменяем старый оператор на новый)
+      if (isOp) {
+        let trimmed = calcExpression.trimEnd();
+        let lastChar = trimmed.slice(-1);
+        if (isOperatorChar(lastChar)) {
+          calcExpression = trimmed.slice(0, -1).trimEnd() + val;
+          updateCalcDisplay();
+          return;
+        }
+      }
+
+      // Защита от повторных точек в одном числе
+      if (val === '.') {
+        let parts = calcExpression.split(/[\s+\-×÷*/()]+/);
+        let currentNum = parts[parts.length - 1];
+        if (currentNum.includes('.')) return;
+      }
+
+      calcExpression += val;
+      updateCalcDisplay();
+    }
+
+    function calcToggleSign() {
+      if (calcExpression === "0" || calcExpression === "Ошибка") return;
+
+      if (calcJustEvaluated) {
+        let num = parseFloat(calcExpression);
+        if (!isNaN(num)) {
+          calcExpression = (num * -1).toString();
+          calcJustEvaluated = false;
+          updateCalcDisplay();
+          return;
+        }
+      }
+
+      let parenMatch = calcExpression.match(/\(-([0-9.]+)\)$/);
+      if (parenMatch) {
+        calcExpression = calcExpression.replace(/\(-([0-9.]+)\)$/, parenMatch[1]);
+        updateCalcDisplay();
+        return;
+      }
+
+      let numMatch = calcExpression.match(/([0-9.]+)$/);
+      if (numMatch) {
+        calcExpression = calcExpression.replace(/([0-9.]+)$/, `(-${numMatch[1]})`);
+        updateCalcDisplay();
+        return;
+      }
+    }
+
+    function calcBackspace() {
+      if (calcJustEvaluated || calcExpression === "Ошибка") {
+        calcClear();
+        return;
+      }
+      if (calcExpression.endsWith(" ")) {
+        calcExpression = calcExpression.trimEnd();
+      }
+      if (calcExpression.length > 1) {
+        calcExpression = calcExpression.slice(0, -1);
+      } else {
+        calcExpression = "0";
+      }
+      updateCalcDisplay();
+    }
+
+    function calcClear() {
+      calcExpression = "0";
+      calcLastHistory = "";
+      calcJustEvaluated = false;
+      updateCalcDisplay();
+    }
+
+    function calcEvaluate() {
+      let raw = calcExpression;
+      if (raw === "Ошибка") return;
+
+      let result = evaluateMath(raw);
+
+      if (isNaN(result) || !isFinite(result)) {
+        calcLastHistory = raw;
+        calcExpression = "Ошибка";
+        calcJustEvaluated = true;
+      } else {
+        calcLastHistory = raw.trim() + " =";
+        let rounded = Math.round(result * 10000) / 10000;
+        calcExpression = rounded.toString();
+        calcJustEvaluated = true;
+      }
+      updateCalcDisplay();
+    }
+
+    function calcCopy() {
+      let textToInsert = calcExpression;
+      if (!textToInsert || textToInsert === "Ошибка") return;
+
+      if (lastActiveInput && document.body.contains(lastActiveInput)) {
+        lastActiveInput.value = textToInsert;
+        lastActiveInput.focus();
+        lastActiveInput.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+      }
+
+      const dummy = document.createElement("textarea");
+      document.body.appendChild(dummy);
+      dummy.value = textToInsert;
+      dummy.select();
+      document.execCommand("copy");
+      document.body.removeChild(dummy);
+    }
+
+    // Поддержка клавиатуры
+    function setupKeyboardEvents() {
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' && e.target.id !== 'calcScreen') {
+          return;
+        }
+
+        if (e.key >= '0' && e.key <= '9') {
+          calcAppend(e.key);
+        } else if (e.key === '+' || e.key === '-') {
+          calcAppend(` ${e.key} `);
+        } else if (e.key === '*') {
+          calcAppend(' × ');
+        } else if (e.key === '/') {
+          e.preventDefault();
+          calcAppend(' ÷ ');
+        } else if (e.key === '.' || e.key === ',') {
+          calcAppend('.');
+        } else if (e.key === '(' || e.key === ')') {
+          calcAppend(e.key);
+        } else if (e.key === 'Enter' || e.key === '=') {
+          e.preventDefault();
+          calcEvaluate();
+        } else if (e.key === 'Backspace') {
+          calcBackspace();
+        } else if (e.key === 'Escape') {
+          calcClear();
+        }
+      });
+    }
+
+    // Инициализация при загрузке страницы
+    function init() {
+      switchRefTab('formation');
+      loadTask(0);
+      setupKeyboardEvents();
+    }
+
+    window.onload = function() {
+      init();
+    };
+  </script>
+</body>
+</html>
